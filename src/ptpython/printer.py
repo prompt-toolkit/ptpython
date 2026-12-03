@@ -18,7 +18,7 @@ from prompt_toolkit.formatted_text import (
 from prompt_toolkit.formatted_text.utils import split_lines
 from prompt_toolkit.input import Input
 from prompt_toolkit.key_binding import KeyBindings, KeyPressEvent
-from prompt_toolkit.output import Output
+from prompt_toolkit.output import ColorDepth, Output
 from prompt_toolkit.shortcuts import PromptSession, print_formatted_text
 from prompt_toolkit.styles import BaseStyle, StyleTransformation
 from prompt_toolkit.styles.pygments import pygments_token_to_classname
@@ -48,6 +48,7 @@ class OutputPrinter:
     style: BaseStyle
     title: AnyFormattedText
     style_transformation: StyleTransformation
+    color_depth: ColorDepth | None = None
 
     def display_result(
         self,
@@ -126,6 +127,7 @@ class OutputPrinter:
             style_transformation=self.style_transformation,
             include_default_pygments_style=False,
             output=self.output,
+            color_depth=self.color_depth,
             end=end,
         )
 
@@ -264,7 +266,11 @@ class OutputPrinter:
         """
         lines = self._apply_soft_wrapping(lines)
         pager_prompt = create_pager_prompt(
-            self.style, self.title, output=self.output, input=self.input
+            self.style,
+            self.title,
+            output=self.output,
+            input=self.input,
+            color_depth=self.color_depth,
         )
 
         abort = False
@@ -372,6 +378,7 @@ def create_pager_prompt(
     title: AnyFormattedText = "",
     input: Input | None = None,
     output: Output | None = None,
+    color_depth: ColorDepth | None = None,
 ) -> PromptSession[PagerResult]:
     """
     Create a "--MORE--" prompt for paginated output.
@@ -423,6 +430,7 @@ def create_pager_prompt(
         style=style,
         input=input,
         output=output,
+        color_depth=color_depth,
     )
     return session
 
