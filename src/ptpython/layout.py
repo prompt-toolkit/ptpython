@@ -11,12 +11,13 @@ from inspect import _ParameterKind as ParameterKind
 from typing import TYPE_CHECKING, Any
 
 from prompt_toolkit.application import get_app
-from prompt_toolkit.enums import DEFAULT_BUFFER, SEARCH_BUFFER
+from prompt_toolkit.enums import DEFAULT_BUFFER, SEARCH_BUFFER, EditingMode
 from prompt_toolkit.filters import (
     Condition,
     has_focus,
     is_done,
     renderer_height_is_known,
+    vi_navigation_mode,
 )
 from prompt_toolkit.formatted_text import fragment_list_width, to_formatted_text
 from prompt_toolkit.formatted_text.base import StyleAndTextTuples
@@ -421,12 +422,14 @@ def get_inputmode_fragments(python_input: PythonInput) -> StyleAndTextTuples:
 
     @if_mousedown
     def toggle_vi_mode(mouse_event: MouseEvent) -> None:
-        python_input.vi_mode = not python_input.vi_mode
+        app.editing_mode = (
+            EditingMode.EMACS if app.editing_mode == EditingMode.VI else EditingMode.VI
+        )
 
     token = "class:status-toolbar"
     input_mode_t = "class:status-toolbar.input-mode"
 
-    mode = app.vi_state.input_mode
+    mode = InputMode.NAVIGATION if vi_navigation_mode() else app.vi_state.input_mode
     result: StyleAndTextTuples = []
     append = result.append
 
@@ -436,7 +439,7 @@ def get_inputmode_fragments(python_input: PythonInput) -> StyleAndTextTuples:
     append((input_mode_t, "[F4] ", toggle_vi_mode))
 
     # InputMode
-    if python_input.vi_mode:
+    if app.editing_mode == EditingMode.VI:
         recording_register = app.vi_state.recording_register
         if recording_register:
             append((token, " "))
