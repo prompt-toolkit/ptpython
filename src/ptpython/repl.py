@@ -84,6 +84,9 @@ def _has_coroutine_flag(code: types.CodeType) -> bool:
 class PythonRepl(PythonInput):
     def __init__(self, *a, **kw) -> None:
         self._startup_paths: Sequence[str | Path] | None = kw.pop("startup_paths", None)
+        self._continue_on_startup_error: bool = kw.pop(
+            "continue_on_startup_error", False
+        )
         super().__init__(*a, **kw)
         self._load_start_paths()
 
@@ -92,9 +95,15 @@ class PythonRepl(PythonInput):
         if self._startup_paths:
             for path in self._startup_paths:
                 if os.path.exists(path):
-                    with open(path, "rb") as f:
-                        code = compile(f.read(), path, "exec")
-                        exec(code, self.get_globals(), self.get_locals())
+                    try:
+                        with open(path, "rb") as f:
+                            code = compile(f.read(), path, "exec")
+                            exec(code, self.get_globals(), self.get_locals())
+                    except BaseException:
+                        # Inspect mode stays open even if the script calls sys.exit().
+                        if not self._continue_on_startup_error:
+                            raise
+                        traceback.print_exc()
                 else:
                     output = self.app.output
                     output.write(f"WARNING | File not found: {path}\n\n")
@@ -527,6 +536,8 @@ def embed(
     patch_stdout: bool = ...,
     patch_stdout_raw: bool = ...,
     return_asyncio_coroutine: Literal[False] = ...,
+    *,
+    continue_on_startup_error: bool = ...,
 ) -> None: ...
 
 
@@ -542,6 +553,8 @@ def embed(
     patch_stdout: bool = ...,
     patch_stdout_raw: bool = ...,
     return_asyncio_coroutine: Literal[True] = ...,
+    *,
+    continue_on_startup_error: bool = ...,
 ) -> Coroutine[Any, Any, None]: ...
 
 
@@ -556,6 +569,8 @@ def embed(
     patch_stdout: bool = False,
     patch_stdout_raw: bool = False,
     return_asyncio_coroutine: bool = False,
+    *,
+    continue_on_startup_error: bool = False,
 ) -> None | Coroutine[Any, Any, None]:
     """
     Call this to embed  Python shell at the current point in your program.
@@ -571,6 +586,7 @@ def embed(
     :param patch_stdout:  When true, patch `sys.stdout` so that background
         threads that are printing will print nicely above the prompt.
     :param patch_stdout_raw:  When true, patch_stdout will not escape/remove vt100 terminal escape sequences.
+    :param continue_on_startup_error: Print startup script exceptions and start the REPL.
     """
     # Default globals/locals
     if globals is None:
@@ -596,6 +612,7 @@ def embed(
         vi_mode=vi_mode,
         history_filename=history_filename,
         startup_paths=startup_paths,
+        continue_on_startup_error=continue_on_startup_error,
     )
 
     if title:

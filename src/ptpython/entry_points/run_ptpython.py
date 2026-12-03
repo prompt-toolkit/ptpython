@@ -173,7 +173,8 @@ def run() -> None:
         startup_paths.append(os.environ["PYTHONSTARTUP"])
 
     # --interactive
-    if a.interactive and a.args:
+    inspect_script = a.interactive and bool(a.args)
+    if inspect_script:
         # Note that we shouldn't run PYTHONSTARTUP when -i is given.
         startup_paths = [a.args[0]]
         sys.argv = a.args
@@ -222,6 +223,7 @@ def run() -> None:
             startup_paths=startup_paths,
             title="Python REPL (ptpython)",
             return_asyncio_coroutine=a.asyncio,
+            continue_on_startup_error=inspect_script,
         )
 
         if a.asyncio:
