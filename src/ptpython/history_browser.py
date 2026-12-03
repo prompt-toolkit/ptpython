@@ -14,7 +14,7 @@ from prompt_toolkit.application import Application
 from prompt_toolkit.application.current import get_app
 from prompt_toolkit.buffer import Buffer
 from prompt_toolkit.document import Document
-from prompt_toolkit.enums import DEFAULT_BUFFER
+from prompt_toolkit.enums import DEFAULT_BUFFER, EditingMode
 from prompt_toolkit.filters import Condition, has_focus
 from prompt_toolkit.formatted_text.base import StyleAndTextTuples
 from prompt_toolkit.formatted_text.utils import fragment_list_to_text
@@ -559,7 +559,11 @@ def create_key_bindings(
     @handle("f4")
     def _(event: E) -> None:
         "Switch between Emacs/Vi mode."
-        python_input.vi_mode = not python_input.vi_mode
+        event.app.editing_mode = (
+            EditingMode.EMACS
+            if event.app.editing_mode == EditingMode.VI
+            else EditingMode.VI
+        )
 
     @handle("f1")
     def _(event: E) -> None:
@@ -641,6 +645,7 @@ class PythonHistory:
 
         self.app: Application[str] = Application(
             layout=self.history_layout.layout,
+            editing_mode=python_input.editing_mode,
             full_screen=True,
             style=python_input._current_style,
             style_transformation=python_input.style_transformation,
