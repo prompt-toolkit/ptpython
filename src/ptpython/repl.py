@@ -145,6 +145,7 @@ class PythonRepl(PythonInput):
             style=self._current_style,
             style_transformation=self.style_transformation,
             title=self.title,
+            color_depth=self.color_depth,
         )
 
     def _show_result(self, result: object) -> None:
