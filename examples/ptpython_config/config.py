@@ -12,6 +12,7 @@ from prompt_toolkit.key_binding.key_processor import KeyPress
 from prompt_toolkit.keys import Keys
 from prompt_toolkit.styles import Style
 
+from ptpython.completer import CompletePrivateAttributes
 from ptpython.layout import CompletionVisualisation
 
 __all__ = ["configure"]
@@ -64,6 +65,10 @@ def configure(repl):
     # Complete while typing. (Don't require tab before the
     # completion menu is shown.)
     repl.complete_while_typing = True
+
+    # Complete private attrs (ALWAYS, IF_NO_PUBLIC, or NEVER).
+    # IF_NO_PUBLIC shows private attributes only when no public ones match.
+    repl.complete_private_attributes = CompletePrivateAttributes.ALWAYS
 
     # Fuzzy and dictionary completion.
     repl.enable_fuzzy_completion = False
