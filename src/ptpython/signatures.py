@@ -192,7 +192,29 @@ def get_signatures_using_jedi(
         except AttributeError:
             pass
 
-    return [Signature.from_jedi_signature(sig) for sig in signatures]
+    result = []
+    for sig in signatures:
+        signature = Signature.from_jedi_signature(sig)
+        # Jedi can omit the return annotation of an interactive function.
+        # Only use a live function that matches the signature Jedi resolved.
+        func = locals.get(sig.name, globals.get(sig.name))
+        if (
+            sig.line is None
+            and inspect.isfunction(func)
+            and sig.full_name == f"{func.__module__}.{func.__qualname__}"
+            and "return" in func.__annotations__
+        ):
+            header, newline, doc = signature.docstring.partition("\n")
+            if header.endswith(")") and " -> " not in header:
+                annotation = func.__annotations__["return"]
+                signature.returns = (
+                    annotation
+                    if isinstance(annotation, str)
+                    else inspect.formatannotation(annotation)
+                )
+                signature.docstring = f"{header} -> {signature.returns}{newline}{doc}"
+        result.append(signature)
+    return result
 
 
 def get_signatures_using_eval(
