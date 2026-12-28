@@ -186,9 +186,10 @@ def unindent_code(text: str) -> str:
     common_prefix = _common_whitespace_prefix(lines)
 
     # Remove indentation.
-    lines = [line[len(common_prefix) :] for line in lines]
-
-    return "".join(lines)
+    return "".join(
+        line[len(common_prefix) :] if line.startswith(common_prefix) else line
+        for line in lines
+    )
 
 
 def _common_whitespace_prefix(strings: Iterable[str]) -> str:
