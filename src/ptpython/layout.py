@@ -327,7 +327,7 @@ class PythonPromptMargin(PromptMargin):
             return python_input.all_prompt_styles[python_input.prompt_style]
 
         def get_prompt() -> StyleAndTextTuples:
-            return to_formatted_text(get_prompt_style().in_prompt())
+            return list(split_lines(to_formatted_text(python_input.get_input_prompt())))[-1]
 
         def get_continuation(
             width: int, line_number: int, is_soft_wrap: bool
