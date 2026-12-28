@@ -229,7 +229,7 @@ This is also available for embedding:
 .. code:: python
 
     from ptpython.ipython import embed
-    embed(globals(), locals())
+    embed()
 
 
 Django support
