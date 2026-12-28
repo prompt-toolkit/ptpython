@@ -20,6 +20,7 @@ from prompt_toolkit.filters import (
 )
 from prompt_toolkit.formatted_text import fragment_list_width, to_formatted_text
 from prompt_toolkit.formatted_text.base import StyleAndTextTuples
+from prompt_toolkit.formatted_text.utils import split_lines
 from prompt_toolkit.key_binding.vi_state import InputMode
 from prompt_toolkit.layout.containers import (
     AnyContainer,
@@ -652,6 +653,21 @@ class PtPythonLayout:
                 wrap_lines=Condition(lambda: python_input.wrap_lines),
             )
 
+        def prompt_header() -> StyleAndTextTuples:
+            lines = list(
+                split_lines(to_formatted_text(python_input.get_input_prompt()))
+            )
+            fragments: StyleAndTextTuples = []
+            for index, line in enumerate(lines[:-1]):
+                if index:
+                    fragments.append(("", "\n"))
+                fragments.extend(line)
+            return fragments
+
+        header = ConditionalContainer(
+            Window(FormattedTextControl(prompt_header), dont_extend_height=True),
+            filter=Condition(lambda: bool(prompt_header())),
+        )
         sidebar = python_sidebar(python_input)
         self.exit_confirmation = create_exit_confirmation(python_input)
 
@@ -663,7 +679,8 @@ class PtPythonLayout:
                             [
                                 FloatContainer(
                                     content=HSplit(
-                                        [create_python_input_window()] + extra_body_list
+                                        [header, create_python_input_window()]
+                                        + extra_body_list
                                     ),
                                     floats=[
                                         Float(
