@@ -208,10 +208,24 @@ variable, if set, can also be used to explicitly override where configuration
 is looked for.
 
 Have a look at this example to see what is possible:
-`config.py <https://github.com/prompt-toolkit/ptpython/blob/master/examples/ptpython_config/config.py>`_
+`config.py <https://github.com/prompt-toolkit/ptpython/blob/main/examples/ptpython_config/config.py>`_
 
-Note config file support currently only works when invoking `ptpython` directly.
-That it, the config file will be ignored when embedding ptpython in an application.
+For example, to exit on Ctrl-D at an empty prompt without asking for
+confirmation, put this function in ``config.py``:
+
+.. code:: python
+
+    def configure(repl):
+        repl.confirm_exit = False
+
+The ``ptpython`` command loads this file automatically. When embedding
+ptpython, including in the ``PYTHONSTARTUP`` example above, define the
+same function in your script and pass it to ``embed``:
+
+.. code:: python
+
+    from ptpython.repl import embed
+    embed(globals(), locals(), configure=configure)
 
 
 IPython support
